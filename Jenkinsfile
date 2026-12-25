@@ -1,45 +1,28 @@
-def gv
-
 pipeline {
-    agent any
-    tools {
-    maven 'maven-3.9'
+  agent any
+  environment {
+    NEW_VERSION = '1.3.0'
+    Dockerhub_Credentials = credentials('Dockerhub-Credentials')
+  }
+  stages {
+    stage('Build') {
+      steps {
+        echo 'building the application...'
+        echo "version: ${NEW_VERSION}"
+        echo "Docker Hub credentials ${Dockerhub_Credentials_USR}"
+        echo "Docker Hub credentials ${Dockerhub_Credentials_PSW}"
+      }
     }
-    stages {
-        stage("init") {
-            steps {
-                script {
-                    gv = load "script.groovy"
-                }
-            }
-        }
-        stage("run test") {
-            steps {
-                script {
-                    gv.runTest()
-                }
-            }
-        }
-        stage("build jar") {
-            steps {
-                script {
-                    gv.buildJar()
-                }
-            }
-        }
-        stage("build image") {
-            steps {
-                script {
-                    gv.buildImage()
-                }
-            }
-        }
-        stage("deploy") {
-            steps {
-                script {
-                    gv.deployApp()
-                }
-            }
-        }
-    }   
+    stage('Test') {
+      steps { echo 'testing the application...' }
+    }
+    stage('Deploy') {
+      steps { echo 'deploying the application...' }
+    }
+  }
+  post {
+    always { echo 'Pipeline finished' }
+    success { echo 'Pipeline succeeded' }
+    failure { echo 'Pipeline failed' }
+  }
 }
