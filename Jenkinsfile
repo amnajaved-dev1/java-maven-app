@@ -3,14 +3,12 @@ def gv
 pipeline {
     agent any
 
-    parameters {
-        string(name: 'ENVIRONMENT', defaultValue: '1.1.0', description: 'Version to display on prod (e.g., 1.1.0, 1.2.0, 1.3.0)')
-        choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: 'Select the deployment Version')
-        booleanParam(name: 'EXEC_TESTS', defaultValue: true, description: 'Do you want to run tests?')
+    tools {
+        maven 'Maven'
     }
 
     stages {
-        stage('init') {
+        stage("init") {
             steps {
                 script {
                     gv = load "script.groovy"
@@ -18,28 +16,31 @@ pipeline {
             }
         }
 
-        stage('build') {
+        stage("run test") {
             steps {
                 script {
-                    gv.buildApp()
+                    gv.runTest()
                 }
             }
         }
 
-        stage('test') {
-            when {
-                expression {
-                    params.EXEC_TESTS
-                }
-            }
+        stage("build jar") {
             steps {
                 script {
-                    gv.testApp()
+                    gv.buildJar()
                 }
             }
         }
 
-        stage('deploy') {
+        stage("build image") {
+            steps {
+                script {
+                    gv.buildImage()
+                }
+            }
+        }
+
+        stage("deploy") {
             steps {
                 script {
                     gv.deployApp()
